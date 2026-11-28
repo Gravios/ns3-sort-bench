@@ -25,7 +25,9 @@ stages:
       run_kwargs.whitening.mode:        [global]             # local
   - name: clustering
     knobs:
-      run_kwargs.selection.method_kwargs.n_peaks_per_channel: [2000, 10000]   # 5000
+      run_kwargs.selection.method_kwargs.min_n_peaks: [30000, 300000]   # 100000; SC2 clusters
+                                       #   max(min_n_peaks, n_peaks_per_channel x channels) peaks, and on
+                                       #   8 channels 5000 x 8 is below the floor, so the floor decides
       run_kwargs.merging.max_distance_um:   [25, 100]        # 50
       run_kwargs.cleaning.min_snr:          [3, 4, 6]        # 5
       run_kwargs.min_firing_rate:           [0.01, 0.05]     # 0.1 Hz

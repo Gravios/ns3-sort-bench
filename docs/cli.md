@@ -200,7 +200,8 @@ fiber-kit is tuned with fiber-kit's own `fiber-tune` (and `fk-sweep` above).
 lists of values on a window of the recording, then a confirm of the best few
 on the whole recording.  Bundled specs: `configs/tune/{kilosort4,dartsort,
 mountainsort5,spykingcircus2,slay}.yaml`; pass an adapter name to use one, or
-a path to your own.
+a path to your own.  What each bundled knob does, sorter by sorter:
+[tuning.md](tuning.md).
 
 ```sh
 K=lab:/data/0312/s.yaml:8:stderiv_C5:fc_unmix_t2_h

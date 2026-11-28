@@ -156,7 +156,8 @@ ns3sb run --corpus lab:/data/0312/s.yaml:8:stderiv_C5:fc_unmix_t2_h \
   parameters against the reference (kilosort4, dartsort, mountainsort5,
   spykingcircus2, slay; bundled specs in `configs/tune/`), and
   `ns3sb run --sorter-config <adapter>=runs/tune/<adapter>/best.yaml` runs the
-  winner.  fiber-kit has its own `fiber-tune`.
+  winner.  fiber-kit has its own `fiber-tune`.  The knobs, sorter by
+  sorter: [docs/tuning.md](docs/tuning.md).
 
 ## Cores and GPU
 
