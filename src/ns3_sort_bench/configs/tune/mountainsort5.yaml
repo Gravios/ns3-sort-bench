@@ -1,0 +1,30 @@
+# ns3sb tune spec: MountainSort 5 (scheme 2) against a reference sort.
+# Starts from configs/mountainsort5.yaml (threshold 4.5, radii 150 um, T1/T2 16).  The comment
+# on each knob is the SpikeInterface default.  Radii are in um of the session's probe geometry.
+name: mountainsort5
+adapter: mountainsort5
+window_min: [60, 90]
+objective: "ari * n_matched_spikes / n_ref_spikes"
+scorers: [pairwise, per_cell]
+passes: 2
+min_gain: 0.005
+set: {}
+start: {}
+stages:
+  - name: detection
+    knobs:
+      run_kwargs.detect_threshold:          [4.0, 5.0, 5.5, 6.0]   # 5.5 (bench 4.5)
+      run_kwargs.detect_time_radius_msec:   [0.3, 0.8]             # 0.5
+      run_kwargs.scheme2_detect_channel_radius:        [50, 100]   # 50 (bench 150)
+  - name: features
+    knobs:
+      run_kwargs.snippet_T1:            [12, 20]       # 20 (bench 16)
+      run_kwargs.snippet_T2:            [12, 20]       # 20 (bench 16)
+      run_kwargs.snippet_mask_radius:   [60, 100]      # 250
+      run_kwargs.npca_per_channel:      [2, 4]         # 3
+      run_kwargs.npca_per_subdivision:  [5, 15]        # 10
+  - name: training
+    knobs:
+      run_kwargs.scheme2_phase1_detect_channel_radius: [60, 100, 200]   # 200 (bench 150)
+      run_kwargs.scheme2_training_duration_sec:        [600, 1200]      # 300
+      run_kwargs.scheme2_max_num_snippets_per_training_batch: [100, 400]  # 200

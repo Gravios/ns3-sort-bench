@@ -1,0 +1,30 @@
+# ns3sb tune spec: DARTsort (0.5.31) against a reference sort.
+# Starts from configs/dartsort.yaml (no motion estimation, negative peaks).  The waveform
+# windows are snapped to whole samples by the adapter whatever is set here.  The comment on
+# each knob is DARTsort's default.
+name: dartsort
+adapter: dartsort
+window_min: [60, 90]
+objective: "ari * n_matched_spikes / n_ref_spikes"
+scorers: [pairwise, per_cell]
+passes: 2
+min_gain: 0.005
+set: {}
+start: {}
+stages:
+  - name: detection
+    knobs:
+      run_kwargs.initial_threshold:   [6.0, 7.5, 10.5, 12.0]    # 9
+      run_kwargs.matching_threshold:  [4.0, 5.0, 7.0, 8.0]      # 6
+      run_kwargs.voltage_threshold:   [2.5, 4.0]                # 3
+      run_kwargs.deduplication_ms:    [0.15, 0.5]               # 0.25
+  - name: spatial
+    knobs:
+      run_kwargs.subtraction_radius_um:   [75.0, 125.0]         # 200
+      run_kwargs.featurization_radius_um: [75.0, 100.0]         # 150
+      run_kwargs.fit_radius_um:           [50.0, 100.0]         # 75
+  - name: model
+    knobs:
+      run_kwargs.temporal_pca_rank:    [5, 12]                  # 8
+      run_kwargs.matching_iterations:  [2]                      # 1
+      run_kwargs.preprocessing:        [none]                   # ibllikecmr (CMR on an 8-channel group)

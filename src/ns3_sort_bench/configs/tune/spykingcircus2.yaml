@@ -1,0 +1,31 @@
+# ns3sb tune spec: SpyKING CIRCUS 2 (SpikeInterface 0.105) against a reference sort.
+# Starts from configs/spykingcircus2.yaml.  A knob inside a nested parameter dict (general,
+# detection, clustering, cleaning, ...) is set on top of that dict's SpikeInterface defaults,
+# since SpikeInterface replaces a dict parameter whole.  The comment on each knob is the
+# SpikeInterface default.
+name: spykingcircus2
+adapter: spykingcircus2
+window_min: [60, 90]
+objective: "ari * n_matched_spikes / n_ref_spikes"
+scorers: [pairwise, per_cell]
+passes: 2
+min_gain: 0.005
+set: {}
+start: {}
+stages:
+  - name: detection
+    knobs:
+      run_kwargs.detection.method_kwargs.detect_threshold: [4.0, 5.0, 5.5, 6.0]   # 5 (bench 4.5)
+      run_kwargs.general.radius_um:     [50, 75, 100, 200]   # 100 (bench 150)
+      run_kwargs.filtering.freq_min:    [300]                # 150
+  - name: waveforms
+    knobs:
+      run_kwargs.general.ms_before:     [0.8, 1.0]           # 0.5
+      run_kwargs.general.ms_after:      [1.0, 2.0]           # 1.5
+      run_kwargs.whitening.mode:        [global]             # local
+  - name: clustering
+    knobs:
+      run_kwargs.selection.method_kwargs.n_peaks_per_channel: [2000, 10000]   # 5000
+      run_kwargs.merging.max_distance_um:   [25, 100]        # 50
+      run_kwargs.cleaning.min_snr:          [3, 4, 6]        # 5
+      run_kwargs.min_firing_rate:           [0.01, 0.05]     # 0.1 Hz

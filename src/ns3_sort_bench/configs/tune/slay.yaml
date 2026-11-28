@@ -1,0 +1,23 @@
+# ns3sb tune spec: SLAy merges on Kilosort 4 against a reference sort.
+# SLAy re-runs Kilosort 4 every trial, so tune Kilosort 4 first and put its winner under
+# `set:` (copy the run_kwargs of runs/tune/kilosort4/best.yaml as ks_kwargs.run_kwargs.<key>
+# entries); this spec then searches SLAy's merge step only.  The comment on each knob is
+# SLAy's default.
+name: slay
+adapter: slay
+window_min: [60, 90]
+objective: "ari * n_matched_spikes / n_ref_spikes"
+scorers: [pairwise, per_cell]
+passes: 2
+min_gain: 0.005
+set: {}
+#   ks_kwargs.run_kwargs.Th_universal: 8
+start: {}
+stages:
+  - name: merge
+    knobs:
+      slay_kwargs.similarity_threshold:   [0.2, 0.3, 0.5, 0.6]   # 0.4
+      slay_kwargs.maximum_contamination:  [0.1, 0.2, 0.3]        # 0.15
+      slay_kwargs.max_distance:           [50, 200]              # 100 (um)
+      slay_kwargs.splitting_probability:  [0.3, 0.5]             # 0.4
+      slay_kwargs.similarity_type:        [l2]                   # autoencoder

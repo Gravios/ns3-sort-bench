@@ -266,6 +266,16 @@ class BenchmarkRun:
     # session is exported from its saved sort (sorts/<item>/<adapter>.npz);
     # one with neither is sorted again.  Wired from `ns3sb run --skip-done`.
     skip_done: bool = False
+    # Per-adapter sort() keyword arguments on top of adapter_kwargs, e.g. a
+    # tuned `run_kwargs` from `ns3sb tune` (best.yaml).  Wired from
+    # `ns3sb run --sorter-config <adapter>=<file>`.
+    sorter_configs: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+
+    def _sort_kwargs(self, name: str) -> Dict[str, Any]:
+        kw = dict(self.adapter_kwargs)
+        for k, v in (self.sorter_configs.get(name) or {}).items():
+            kw[k] = v
+        return kw
 
     def add_corpus(self, c: Corpus) -> "BenchmarkRun":
         self.corpora.append(c); return self
@@ -432,7 +442,7 @@ class BenchmarkRun:
                         candidate = adapter.sort(
                             corpus.recording, ns3_yaml=corpus.ns3_yaml,
                             corpus_name=corpus.name,
-                            **dict(self.adapter_kwargs),
+                            **self._sort_kwargs(adapter.name),
                         )
                     # The corpus is the authoritative source of the item name
                     # (it drives the task list on the ref side too), so

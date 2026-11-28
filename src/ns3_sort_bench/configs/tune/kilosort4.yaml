@@ -1,0 +1,32 @@
+# ns3sb tune spec: Kilosort 4 (4.1.7) against a reference sort.
+#   ns3sb tune search kilosort4 --corpus <key>      then      ns3sb tune confirm kilosort4 --corpus <key>
+# Starts from configs/kilosort4.yaml (do_CAR off, Th 9/8, nblocks 0).  Values bracket
+# Kilosort's defaults; the comment on each knob is that default.  Radii are in um of the
+# session's probe geometry (8-site shank groups: a few sites span 20-60 um).
+name: kilosort4
+adapter: kilosort4
+window_min: [60, 90]           # 30 min the search sorts; confirm sorts the whole recording
+objective: "ari * n_matched_spikes / n_ref_spikes"
+scorers: [pairwise, per_cell]
+passes: 2
+min_gain: 0.005
+set: {}
+start: {}
+stages:
+  - name: detection            # what becomes a spike
+    knobs:
+      run_kwargs.Th_universal:  [6, 7, 8, 10, 11]     # 9
+      run_kwargs.Th_learned:    [5, 6, 7, 9, 10]      # 8
+      run_kwargs.Th_single_ch:  [4, 5, 8]             # 6
+  - name: templates            # the universal templates and their reach
+    knobs:
+      run_kwargs.template_sizes:        [3, 7]        # 5
+      run_kwargs.min_template_size:     [5, 20]       # 10 (um)
+      run_kwargs.max_channel_distance:  [16, 64]      # 32 (um)
+      run_kwargs.whitening_range:       [8, 16]       # 32 channels (more than a group has)
+  - name: clustering           # splits and merges
+    knobs:
+      run_kwargs.ccg_threshold:         [0.1, 0.4]    # 0.25
+      run_kwargs.acg_threshold:         [0.1, 0.3]    # 0.2
+      run_kwargs.cluster_downsampling:  [5, 50]       # 20
+      run_kwargs.duplicate_spike_ms:    [0.15, 0.5]   # 0.25

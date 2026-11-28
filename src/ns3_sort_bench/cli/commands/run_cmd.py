@@ -93,10 +93,26 @@ def cmd_run(args) -> int:
     # (ns3_sort_bench.parallel); fiber-kit keeps its own FK_*_JOBS.
     adapter_kwargs["n_jobs"] = resolve_n_jobs(args.n_jobs)
 
+    # Tuned sort() kwargs per adapter (`ns3sb tune` writes best.yaml).
+    from ...tuning import load_sorter_config
+    sorter_configs = {}
+    for item in getattr(args, "sorter_config", None) or []:
+        name, sep, path = item.partition("=")
+        if not sep or name not in adapter_registry:
+            eprint(f"--sorter-config {item!r}: expected <adapter>=<file>, adapter one of "
+                   f"{sorted(adapter_registry)}")
+            return 1
+        try:
+            sorter_configs[name] = load_sorter_config(path)
+        except (OSError, ValueError) as e:
+            eprint(f"--sorter-config {item!r}: {e}")
+            return 1
+
     bench = BenchmarkRun(output_dir=output_dir, verbose=not args.quiet,
                           adapter_kwargs=adapter_kwargs,
                           export_klusters=export_klusters,
-                          skip_done=args.skip_done)
+                          skip_done=args.skip_done,
+                          sorter_configs=sorter_configs)
 
     from ...runners.sorter_grid import expand_corpus_key
     item_keys = {}
@@ -166,6 +182,10 @@ def register(subparsers) -> None:
     ap.add_argument("--fk-method", default="",
                     help="method token fiber_kit sorts a lab session in (default: the "
                          "session's own stderiv .spk token, e.g. stderiv_C5)")
+    ap.add_argument("--sorter-config", action="append", default=[],
+                    metavar="ADAPTER=FILE",
+                    help="sort() keyword arguments for one adapter, e.g. the best.yaml "
+                         "`ns3sb tune` writes (repeatable)")
     ap.add_argument("--n-jobs", type=int, default=None,
                     help="SpikeInterface worker processes for mountainsort5, "
                          "spykingcircus2, kilosort4, dartsort and slay (default: "

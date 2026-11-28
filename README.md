@@ -152,6 +152,11 @@ ns3sb run --corpus lab:/data/0312/s.yaml:8:stderiv_C5:fc_unmix_t2_h \
 - `--skip-done` resumes a run: finished sorters are not sorted again.
 - `ns3sb rescore <out>` scores the saved sorts against the reference as it
   is on disk now, after more curation, without sorting.
+- `ns3sb tune search|confirm <adapter> --corpus <key>` searches a sorter's
+  parameters against the reference (kilosort4, dartsort, mountainsort5,
+  spykingcircus2, slay; bundled specs in `configs/tune/`), and
+  `ns3sb run --sorter-config <adapter>=runs/tune/<adapter>/best.yaml` runs the
+  winner.  fiber-kit has its own `fiber-tune`.
 
 ## Cores and GPU
 

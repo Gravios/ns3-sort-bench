@@ -15,6 +15,7 @@ from .commands import (
     review_cmd,
     run_cmd,
     score_curated_cmd,
+    tune_cmd,
     inspect_clu_cmd,
     fk_sweep_cmd,
 )
@@ -82,6 +83,7 @@ def _build_parser() -> argparse.ArgumentParser:
     # Running
     run_cmd.register(sub)
     fk_sweep_cmd.register(sub)
+    tune_cmd.register(sub)
     # Review of previous runs
     review_cmd.register(sub)
     rescore_cmd.register(sub)

@@ -157,7 +157,7 @@ where = ["src"]
 # Per-adapter tuning yamls read via importlib.resources at import time;
 # a source install resolves them on disk, a wheel install needs them in
 # package-data or the files are missing after `pip install`.
-"ns3_sort_bench.configs" = ["*.yaml"]
+"ns3_sort_bench.configs" = ["*.yaml", "tune/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -21,6 +21,7 @@ and forwards to the same `main()`.
 | `contract`   | print one adapter's Contract |
 | `run`        | execute the plan (or a one-shot via flags) |
 | `fk-sweep`   | run fiber_kit over a set of FK_* values; table of fc_session / final scores |
+| `tune`       | parameter search for kilosort4 / dartsort / mountainsort5 / spykingcircus2 / slay against the reference |
 | `summary`    | corpus × adapter × metric pivot for one scored run |
 | `compare`    | diff two scored runs (B − A); regressions and improvements separately |
 | `rescore`    | score a run's saved sorts against the reference as it is now (no sorting) |
@@ -191,6 +192,58 @@ Each setting runs `ns3sb run --adapters fiber_kit --scorers per_cell` in
 tuning alone.  The table (also `<out>/sweep.csv`) gives cluster count, IoU,
 recall and precision at fc_session (fiber-session's sort) and at the final stage.  Finished
 settings are reused when you run the same sweep again; `--rerun` forces them.
+
+## Tune the other sorters
+
+fiber-kit is tuned with fiber-kit's own `fiber-tune` (and `fk-sweep` above).
+`ns3sb tune` is the same regime for the other sorters: coordinate ascent over
+lists of values on a window of the recording, then a confirm of the best few
+on the whole recording.  Bundled specs: `configs/tune/{kilosort4,dartsort,
+mountainsort5,spykingcircus2,slay}.yaml`; pass an adapter name to use one, or
+a path to your own.
+
+```sh
+K=lab:/data/0312/s.yaml:8:stderiv_C5:fc_unmix_t2_h
+ns3sb tune search  kilosort4 --corpus $K --dry-run      # the knobs and values
+ns3sb tune search  kilosort4 --corpus $K                # 30 min window (spec: window_min)
+ns3sb tune confirm kilosort4 --corpus $K --top 3        # the best 3, whole recording
+ns3sb tune show    kilosort4 --corpus $K
+ns3sb run --corpus $K --adapters kilosort4 \
+          --sorter-config kilosort4=runs/tune/kilosort4/best.yaml --out runs/0312-g8-tuned
+```
+
+- **Knobs** are dotted paths into the sorter's `sort()` arguments:
+  `run_kwargs.<param>` for the SpikeInterface sorters and DARTsort (a nested
+  SpyKING CIRCUS 2 parameter such as
+  `run_kwargs.detection.method_kwargs.detect_threshold` is set on top of that
+  dict's SpikeInterface defaults), `ks_kwargs.run_kwargs.<param>` and
+  `slay_kwargs.<param>` for SLAy.  Every trial starts from the bench's own
+  configs (`configs/<adapter>.yaml`).
+- **Search**: from `start:`, each knob in turn at each listed value with the
+  others at the current best; a value is kept when the objective rises by
+  `min_gain`.  Stages in spec order, `passes` times, stopping when a pass
+  changes nothing.
+- **Objective**: an arithmetic expression over the scorers' metric names
+  (`ari`, `purity`, `completeness`, `n_matched_spikes`, `n_ref_spikes`,
+  `iou`, `recall`, `prec`, `cells_ge_80`, `n_cand`, ...).  The default,
+  `ari * n_matched_spikes / n_ref_spikes`, is ARI weighted by the share of
+  reference spikes matched, so detecting only the easy spikes does not pay.
+  `--objective` overrides it.
+- **Results** in `runs/tune/<name>/` (`--out`): `trials.jsonl` (every
+  trial's knobs, full kwargs, metrics, objective), `sorts/` (every trial's
+  sort), and `best.yaml` (the winner's full `sort()` arguments, for
+  `--sorter-config`).  A trial is keyed by a hash of the sorter, its version,
+  the corpus key, the window and the kwargs, so a stopped search resumes
+  without sorting again.  `ns3sb tune rescore` scores every recorded trial
+  against the reference as it is now.
+- **SLAy** re-runs Kilosort 4 every trial: tune Kilosort 4 first and put its
+  winner under the SLAy spec's `set:` as `ks_kwargs.run_kwargs.<key>`.
+- `--sorter-config` with `--skip-done` skips a sorter that already finished
+  in `--out`: give a tuned run its own `--out`.
+
+A reference that is itself a fiber-kit sort, or still being curated, is what
+the search fits: the winner agrees best with that reference.  Confirm against
+a curated tag before reading the other sorters' numbers as accuracy.
 
 ## Inspection
 
