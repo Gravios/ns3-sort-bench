@@ -23,8 +23,8 @@ stages:
   - name: templates            # the universal templates and their reach
     knobs:
       run_kwargs.template_sizes:        [3, 7]        # 5
-      run_kwargs.min_template_size:     [5, 20]       # 10 (um)
-      run_kwargs.max_channel_distance:  [16, 64]      # 32 (um)
+      run_kwargs.min_template_size:     [20, 30]      # 10 (um); octrode neighbours sit 22-42 um apart
+      run_kwargs.max_channel_distance:  [20, 50]      # 32 (um); octrode sites stagger +-9-21 um laterally
   - name: clustering           # splits and merges
     knobs:
       run_kwargs.ccg_threshold:         [0.1, 0.4]    # 0.25

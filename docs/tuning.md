@@ -12,10 +12,19 @@ Columns:
 - **lower / higher**: what moving the value that way does.
 
 Written for the lab's 8-site shank groups at 32,552 Hz, sorted from the
-already-filtered `.fil`.  Distances are in µm of the session's probe
-geometry, so the radius knobs only mean something against the site spacing
-of the group (read it off the session's probe file).  A radius larger than
-the group's span changes nothing.
+already-filtered `.fil`.  Distances are in µm, read off the session's probe
+files (`probes:` in the session yaml; before sb-0027 every lab group got a
+20 µm line instead).  A radius larger than the group's span changes nothing.
+
+| groups (0312) | probe | sites | nearest neighbour | whole group |
+|---|---|---|---|---|
+| 1-8 | Buzsaki64L, one octrode shank each | 8, 20 µm apart in depth, staggered ±9-21 µm sideways | 22-42 µm | 142 µm |
+| 9-12 | A1x32-6mm-50-177, 8 consecutive sites each | 8 in a line, 50 µm pitch | 50 µm | 350 µm |
+
+So on an octrode a 50 µm radius takes in a site's two or three nearest
+neighbours, 100 µm about half the shank, and 150 µm or more all of it.  The
+bundled specs are set for the octrode groups; for a linear-shank group scale
+the radii by about 2.5.
 
 ## Kilosort 4 (4.1.7)
 
@@ -25,8 +34,8 @@ the group's span changes nothing.
 | `Th_learned` | 8 | | 5, 6, 7, 9, 10 | Detection threshold in the final pass with the learned templates: which events are extracted as spikes of a unit. | Lower: more of each unit's small spikes (recall), more false positives.  Higher: purer, less complete units. |
 | `Th_single_ch` | 6 | | 4, 5, 8 | Single-channel threshold-crossing level (whitened SDs) for the events the generic templates are computed from. | Lower: the generic templates are also shaped by small events. |
 | `template_sizes` | 5 | | 3, 7 | Number of spatial sizes of the generic templates, multiples of `min_template_size`. | More: a better fit to units of different spatial extent, slower. |
-| `min_template_size` | 10 µm | | 5, 20 | SD of the smallest Gaussian spatial envelope of the generic templates. | Should sit near the site spacing: well below it gives one-channel templates. |
-| `max_channel_distance` | 32 µm | | 16, 64 | Templates farther than this from their nearest channel are not used; it also limits the distance between channels compared during clustering. | Lower: only positions on or near a site, more local clustering.  Higher: positions between and beyond sites. |
+| `min_template_size` | 10 µm | | 20, 30 | SD of the smallest Gaussian spatial envelope of the generic templates. | Should sit near the site spacing (22-42 µm on an octrode): well below it gives one-channel templates. |
+| `max_channel_distance` | 32 µm | | 20, 50 | Templates farther than this from their nearest channel are not used; it also limits the distance between channels compared during clustering. | Lower: only positions on or near a site, more local clustering.  Higher: positions between and beyond sites. |
 | `ccg_threshold` | 0.25 | | 0.1, 0.4 | Refractory violations allowed in the cross-correlogram of two clusters, as a fraction of its baseline; used to decide splits and merges. | Lower: stricter, fewer merges, splits accepted more easily.  Higher: more merges. |
 | `acg_threshold` | 0.2 | | 0.1, 0.3 | Refractory violations allowed in a cluster's own autocorrelogram, as a fraction of baseline; decides which units are "good", which steers the splits and merges. | Lower: fewer units count as good. |
 | `cluster_downsampling` | 20 | | 5, 50 | One spike in N is a landmark of the clustering graph (capped at `max_cluster_subset`, 25,000). | Lower: finer clustering, slower. |
