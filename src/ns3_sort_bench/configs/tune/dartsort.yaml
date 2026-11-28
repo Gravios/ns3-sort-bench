@@ -1,7 +1,11 @@
 # ns3sb tune spec: DARTsort (0.5.31) against a reference sort.
 # Starts from configs/dartsort.yaml (no motion estimation, negative peaks).  The waveform
 # windows are snapped to whole samples by the adapter whatever is set here.  The comment on
-# each knob is DARTsort's default.
+# each knob is DARTsort's default.  The thresholds are in units of the standardized data
+# (DARTsort scales each channel to unit noise first): voltage_threshold is the initial
+# peak threshold in noise SDs, initial_threshold / matching_threshold the drop in the
+# residual's norm a subtracted event must give (neural-net waveforms / cluster templates).
+# preprocessing must standardize: 'none' would leave the thresholds in raw ADC units.
 name: dartsort
 adapter: dartsort
 window_min: [60, 90]
@@ -27,4 +31,4 @@ stages:
     knobs:
       run_kwargs.temporal_pca_rank:    [5, 12]                  # 8
       run_kwargs.matching_iterations:  [2]                      # 1
-      run_kwargs.preprocessing:        [none]                   # ibllikecmr (CMR on an 8-channel group)
+      run_kwargs.preprocessing:        [standardize]            # ibllikecmr: CMR across an 8-site group subtracts shared spikes

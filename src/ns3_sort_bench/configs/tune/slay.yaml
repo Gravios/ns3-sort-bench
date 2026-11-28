@@ -14,10 +14,22 @@ set: {}
 #   ks_kwargs.run_kwargs.Th_universal: 8
 start: {}
 stages:
-  - name: merge
+  - name: weights              # SLAy's score: similarity + k1 * CCG significance - k2 * refractory
+    knobs:                     #   penalty; pairs above merge_threshold merge.  "auto" fits the three
+                               #   on artificial splits of the sort's own units (needs units with
+                               #   >= 1000 spikes); a dict fixes them.  Default auto.
+      slay_kwargs.merge_parameters:
+        - {k1: 0.25, k2: 1.0, merge_threshold: 0.3}
+        - {k1: 0.25, k2: 1.0, merge_threshold: 0.5}    # SLAy's fixed defaults
+        - {k1: 0.25, k2: 1.0, merge_threshold: 0.7}
+        - {k1: 0.5,  k2: 1.0, merge_threshold: 0.5}
+        - {k1: 0.25, k2: 2.0, merge_threshold: 0.5}
+  - name: candidates           # which pairs are scored at all
     knobs:
       slay_kwargs.similarity_threshold:   [0.2, 0.3, 0.5, 0.6]   # 0.4
-      slay_kwargs.maximum_contamination:  [0.1, 0.2, 0.3]        # 0.15
-      slay_kwargs.max_distance:           [50, 200]              # 100 (um)
-      slay_kwargs.splitting_probability:  [0.3, 0.5]             # 0.4
+      slay_kwargs.max_distance:           [50, 200]              # 100 (um between peak channels)
+      slay_kwargs.maximum_contamination:  [0.1, 0.2, 0.3]        # 0.15 (refractory)
       slay_kwargs.similarity_type:        [l2]                   # autoencoder
+  - name: auto                 # only used while merge_parameters is auto
+    knobs:
+      slay_kwargs.splitting_probability:  [0.3, 0.5]             # 0.4
