@@ -330,6 +330,17 @@ removed after the sort):
 - symlinked: the `.fil` / `.dat`, and the probe files the yaml names relative
   to its folder.
 
+A session whose yaml says `databank: {layout: units, version: 1}` keeps each
+group's files in `units/probe_<id+1>/spk_group_<g>/` (neurosuite-3
+`doc/ndmanager-plugins/formats/databank.md`).  The reference stage and the
+group's files are read from there.  The scratch copy is flat, with the
+group's files beside its yaml, so the copied yaml says
+`databank: {layout: flat, version: 1}`.  The same goes for the yaml of a
+`--export-klusters` session.  ns3-sort-bench uses fiber-kit's resolver
+(`neuro_io.layout_base`, fiber-kit 0.74.0 and later) when it is installed,
+else the same rule of its own.  A layout or version it does not know stops
+the run.
+
 The plan runs in the session's own method, read off its `.spk` the way
 fiber-pipeline does (`.spk.stderiv.<g>`, else the one `stderiv_*` token), and
 is read back in that method.  The bundled tuning is the standard-method one,

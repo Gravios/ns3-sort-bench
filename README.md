@@ -134,7 +134,9 @@ A corpus key `lab:<session yaml>:<group>:<variant>:<tag>` sorts one
 electrode group and scores it against `<base>.clu.<variant>.<group>.<tag>`
 (a curated sort, or one being curated).  Nothing is written beside the
 session: fiber_kit sorts a scratch copy, the other sorters read the group's
-channels.
+channels.  The session may be flat or in neurosuite-3's `units` databank
+layout (each group's files in `units/probe_<P>/spk_group_<G>/`); the scratch
+copy and the Klusters exports are flat either way.
 
 ```sh
 ns3sb run --corpus lab:/data/0312/s.yaml:8:stderiv_C5:fc_unmix_t2_h \

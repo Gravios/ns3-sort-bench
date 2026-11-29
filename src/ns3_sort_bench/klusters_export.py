@@ -45,6 +45,7 @@ from typing import Mapping, Optional
 import numpy as np
 
 from ._base import Corpus, SortedResult
+from .ns3.databank import copy_session_yaml
 from .adapters.fiber_kit import (
     _klusters_path, _slugify,
     _NS3_METHOD, _NS_SAMPLES, _NS_PEAK,
@@ -294,8 +295,8 @@ def prepare_shared_session(output_dir: str, corpus: Corpus, *,
         _relink(src, base + ".dat")
         if not os.path.exists(base + ".yaml"):
             if os.path.exists(sess_base + ".yaml"):
-                import shutil
-                shutil.copyfile(sess_base + ".yaml", base + ".yaml")
+                # flat here, whatever databank layout the lab session has
+                copy_session_yaml(sess_base + ".yaml", base + ".yaml")
             else:
                 _write_yaml_with_programs(
                     base + ".yaml", n_ch=n_ch,
@@ -366,8 +367,7 @@ def export_adapter_session(output_dir: str, corpus: Corpus,
             # COPY, not hardlink: ndm_* may write custody fields into the
             # session yaml, and a shared inode would leak one sorter's
             # edits into every other sorter's session.
-            import shutil
-            shutil.copyfile(shared_from + ".yaml", base + ".yaml")
+            copy_session_yaml(shared_from + ".yaml", base + ".yaml")
         else:
             _write_yaml_with_programs(
                 base + ".yaml",
@@ -382,7 +382,9 @@ def export_adapter_session(output_dir: str, corpus: Corpus,
         _link_or_copy(src, base + ".fil")
         _link_or_copy(src, base + ".dat")
         if os.path.exists(sess_base + ".yaml"):
-            _link_or_copy(sess_base + ".yaml", base + ".yaml")
+            # a flat export: a lab YAML that names another databank layout is copied as flat
+            if not os.path.exists(base + ".yaml"):
+                copy_session_yaml(sess_base + ".yaml", base + ".yaml", linker=_link_or_copy)
         else:
             _write_yaml_with_programs(
                 base + ".yaml",

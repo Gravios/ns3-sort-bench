@@ -138,16 +138,24 @@ def stage_lab_session(lab_base: str, group: int, work_dir: str) -> "tuple[str, l
       same relative path, so the yaml resolves it);
     * not copied: stage-tagged files (earlier sorts, curations, masks), other
       groups' files, collision tables -- the plan makes its own.
+
+    The scratch session is flat.  A lab session in neurosuite-3's units
+    databank layout keeps the group's files in units/probe_<P>/spk_group_<G>/:
+    they are read from there and placed beside the scratch YAML, whose
+    databank key then says flat.
     """
     import glob
     import shutil
+
+    from ..ns3.databank import copy_session_yaml, group_base
     src_dir, bname = os.path.split(os.path.abspath(lab_base))
+    gsrc = group_base(os.path.abspath(lab_base), group, "spk")   # lab_base itself in a flat session
     os.makedirs(work_dir, exist_ok=True)
     base = os.path.join(work_dir, bname)
     placed: list[str] = []
 
-    def put(src: str, link: bool) -> None:
-        dst = os.path.join(work_dir, os.path.relpath(src, src_dir))
+    def put(src: str, link: bool, rel: str | None = None) -> None:
+        dst = os.path.join(work_dir, rel if rel is not None else os.path.relpath(src, src_dir))
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         if os.path.lexists(dst):
             os.remove(dst)
@@ -160,19 +168,20 @@ def stage_lab_session(lab_base: str, group: int, work_dir: str) -> "tuple[str, l
     yaml_src = lab_base + ".yaml"
     if not os.path.isfile(yaml_src):
         raise FileNotFoundError(f"lab session: no {yaml_src}")
-    put(yaml_src, link=False)
+    copy_session_yaml(yaml_src, base + ".yaml")
+    placed.append(os.path.basename(base) + ".yaml")
     for t in _LAB_RECORDING_TYPES:
         if os.path.exists(f"{lab_base}.{t}"):
             put(f"{lab_base}.{t}", link=True)
     g = str(int(group))
     for t in _LAB_GROUP_TYPES:
-        for path in sorted(glob.glob(f"{glob.escape(lab_base)}.{t}.*")):
+        for path in sorted(glob.glob(f"{glob.escape(gsrc)}.{t}.*")):
             toks = os.path.basename(path)[len(bname) + 1:].split(".")   # <type>[.<variant>].<g>
             if toks[-1] != g or len(toks) > 3:                          # a stage tag, or another group
                 continue
             if len(toks) == 3 and "_U" in toks[1]:                      # super-sampled waveform space
                 continue
-            put(path, link=False)
+            put(path, link=False, rel=os.path.basename(path))          # beside the scratch YAML
     # probe files the yaml names relative to its folder (fiber-kit's own resolver)
     try:
         import yaml as _yaml
@@ -694,7 +703,9 @@ def _contract_for(mode: str, with_deconv: bool) -> Contract:
             "A lab session (lab: corpus) is sorted in a scratch copy, never in place: "
             "its yaml and the group's untagged .res/.spk/.fet/.pca/.nst of every "
             "waveform space are copied, the .fil/.dat and relative probe files "
-            "symlinked (stage_lab_session).  The method is the session's stderiv "
+            "symlinked (stage_lab_session).  A session in neurosuite-3's units databank "
+            "layout has the group's files read from units/probe_<P>/spk_group_<G>/; the "
+            "scratch copy is flat, its yaml saying so.  The method is the session's stderiv "
             ".spk token (lab_session_method; fk_method= to choose), and the readback "
             "is that method's fc_unmix.  The bundled tuning is the standard-method "
             "one: pass fk_config_path= (or $FK_CONFIG) with the session's own.",

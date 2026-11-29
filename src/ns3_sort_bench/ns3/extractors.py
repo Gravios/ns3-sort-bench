@@ -21,6 +21,7 @@ from spikeinterface.core import (
     BaseRecording, BaseRecordingSegment, BaseSorting, BaseSortingSegment,
 )
 
+from .databank import group_base  # the group's directory in a units session
 from .session import NS3Session, load_session_yaml
 
 try:
@@ -199,7 +200,11 @@ def _resolve_sort_pair(base: str, elec: int, variant: str = "", tag: str = ""):
     token; then the group's one shared `.res` under whatever token it was
     detected with (`_resolve_any_res`).  Mirrors fiber-kit's own `read_res_at` /
     `read_res` split — staged is strict, shared is a `resolve_any`.
+
+    In a session of neurosuite-3's units databank layout the pair is in the
+    group's directory (`databank.group_base`).
     """
+    base = group_base(base, elec, "clu")
     if HAVE_FK:
         clu = _fk_io.session_path(base, "clu", elec, variant=variant, tag=tag)
         res_staged = _fk_io.session_path(base, "res", elec, variant=variant, tag=tag)
@@ -240,7 +245,8 @@ def _resolve_any_res(base: str, elec: int, preferred: str = "") -> "str | None":
     neuro_io.resolve_any when installed, else the same rule here -- the token
     asked for, then standard / stderiv / sdiff, then the only other
     <base>.res.<token>.<g> (two or more: None, the caller must name one), then
-    the untagged <base>.res.<g>."""
+    the untagged <base>.res.<g>.  In a units session, in the group's directory."""
+    base = group_base(base, elec, "res")
     if HAVE_FK:
         r = _fk_io.resolve_any(base, "res", elec, preferred=preferred)
         return r.path if r.found else None
