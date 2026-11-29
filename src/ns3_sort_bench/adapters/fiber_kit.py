@@ -685,7 +685,9 @@ def _contract_for(mode: str, with_deconv: bool) -> Contract:
             "Deconv ON requires fiber-kit >= 0.57.6 for the FK_SESSION_DECONV env flag.",
             "The bundled configs/fiber_kit.yaml is fiber-kit 0.71.21's exp profile with "
             "the collision plan (flag, flag-collisions, session, polish with a top-2 "
-            "realign, clean, xcorr-merge, unmix): the fiber_kit mode ends in fc_unmix "
+            "realign, clean, xcorr-merge, unmix), which fiber-kit 0.72.0 and later ship "
+            "as that profile's own plan (checked against 0.74.1, the version "
+            "requirements.lock pins): the fiber_kit mode ends in fc_unmix "
             "and needs that version's stages (fiber-flag-collisions, fiber-polish "
             "--realign-topch, fiber-clean --junk residue, fiber-unmix) and knobs; "
             "fiber-unmix reads the session's .fil.",

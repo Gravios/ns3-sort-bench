@@ -45,12 +45,20 @@ fiber_kit:
 #  fiber-kit-exp.yaml (Gravios/fiber-kit @ 0d62bc2, 2026-11-26), adapted for
 #  ns3sb's standard-method pipeline.  461 FK_* knobs.
 #
-#  ns3sb edits vs. the source yaml (grep for "[ns3sb:" to find them):
+#  Checked against fiber-kit 0.74.1 (@ 8f08097, 2026-11-28): its
+#  fiber-kit-exp.yaml has the same 461 knobs at the same values, and since
+#  0.72.0 it ships this file's collision plan as its own `pipeline:`, step for
+#  step.  So the knob edits below are now the only differences from the
+#  shipped profile.
+#
+#  ns3sb edits vs. the source yaml (grep for "[ns3sb:" to find them; FK_SESSION_JOBS and
+#  FK_POLISH_JOBS are set to 0 too, see below):
 #    FK_REALIGN_VARIANT              stderiv_C6_D34 -> ""  (resolve from .spk.standard)
 #    FK_SESSION_RESPLIT_RESIDUAL_THR 0.08 -> 0.15          (yaml's own standard-method hint)
 #    FK_CONSENSUS_RES_VARIANT        stderiv_S3     -> ""  (shared .res)
-#    pipeline:  the collision plan in place of the profile's main line (which
-#               is kept, commented, under it):
+#    pipeline:  the collision plan in place of 0.71.21's main line (which is
+#               kept, commented, under it; fiber-kit 0.72.0 made this plan the
+#               shipped profile's own):
 #                 fiber-flag-artifacts -> fiber-flag-collisions
 #                 -> fiber-session (flagged spikes out, as cluster 0)  fc_session
 #                 -> fiber-polish --realign-topch 2                    fc_polish
@@ -284,7 +292,7 @@ fiber_kit:
 #  sheds to reserve; lowers the perfect-linker ceiling 0.49 -> 0.44), anchor-link, backbone-link after the
 #  merge (0.372 -> 0.353).
 pipeline:
-  # [ns3sb: the plan is the collision pipeline, not this profile's main line (below, commented)]
+  # [ns3sb: the collision pipeline, not 0.71.21's main line (below, commented); fiber-kit >= 0.72.0 ships this same plan]
   - {stage: fiber-flag-artifacts,  name: flag}
   - {stage: fiber-flag-collisions, name: flag-collisions}                                  # adds collisions (2) to the artifact mask; FK_SESSION_EXCLUDE=1 keeps them out of the sort as cluster 0
   - {stage: fiber-session,         name: session, out: fc_session}
