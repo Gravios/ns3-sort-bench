@@ -119,6 +119,7 @@ CLI (`ns3sb`; full reference in [docs/cli.md](docs/cli.md)):
 
 ```sh
 ns3sb doctor                                   # which sorters are ready here
+ns3sb install completion                       # tab completion (bash, zsh, PowerShell)
 ns3sb list adapters --available-only
 ns3sb run --corpus propper_sim_tiny --adapters botm_ref,fiber_kit --out runs/first
 ns3sb summary runs/first                       # corpus x sorter x metric table

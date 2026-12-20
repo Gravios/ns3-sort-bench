@@ -1,0 +1,33 @@
+# cli-lexicon.toml -- ns3sb's place in the shared command-line lexicon (github.com/Gravios/cli-lexicon,
+# LEXICON.md): the vocabulary ns3-sort-bench shares with fiber-kit's fk, neurosuite-3's ndm, FreeDLC's
+# fdlc and mufasa.  tests/test_cli_lexicon.py runs `cli-lexicon check` on ns3sb's parser with this file.
+tool = "ns3sb"
+context = "none"             # no project or session: the per-user plan ($NS3_SORT_BENCH_PLAN, else
+                             # ${XDG_CONFIG_HOME:-~/.config}/ns3-sort-bench/plan.yaml)
+lexicon = 1
+
+[[exempt]]
+rule = "L4"
+where = "ns3sb"
+spelling = "show"
+reason = "the old name of `ns3sb info` (the plan): it still works, with a note on stderr"
+until = "the release after next"
+
+[[exempt]]
+rule = "L4"
+where = "ns3sb"
+spelling = "inspect"
+reason = "the old name of `ns3sb info KEY` (a corpus): it still works, with a note on stderr"
+until = "the release after next"
+
+[[exempt]]
+rule = "L10"
+where = "ns3sb run"
+spelling = "--from"
+reason = "a run is corpora x adapters, not a chain of steps: there is no range to start or end"
+
+[[exempt]]
+rule = "L10"
+where = "ns3sb run"
+spelling = "--to"
+reason = "a run is corpora x adapters, not a chain of steps: there is no range to start or end"

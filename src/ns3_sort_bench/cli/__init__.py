@@ -15,6 +15,8 @@ Verb-noun layout:
     ns3sb doctor                              # environment / dependency check
     ns3sb help       [verb [noun]]            # the verbs, or one verb's help
     ns3sb version    [--json]                 # = ns3sb -V / --version
+    ns3sb completion {bash,zsh,powershell}    # print the tab-completion script
+    ns3sb install    completion [--shell S]   # install it for your shell
 
 The "active plan" lives at `${XDG_CONFIG_HOME:-~/.config}/ns3-sort-bench/plan.yaml`
 and composes across invocations, so you can set up a benchmark in a few

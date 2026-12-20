@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sys
 from contextlib import redirect_stderr, redirect_stdout
 
@@ -32,7 +33,25 @@ def test_doctor_json():
 
 def test_doctor_text():
     rc, out, _ = _run("doctor")
-    assert rc == 0 and out.startswith("ns3-sort-bench ") and out.rstrip().endswith("0 problem(s), 0 warning(s)")
+    assert rc == 0 and out.startswith("ns3-sort-bench ")
+    assert re.search(r"\n0 problem\(s\), \d+ warning\(s\)\n$", out)
+
+
+def test_tab_completion_line(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    checks = json.loads(_run("doctor", "--json")[1])["checks"]
+    [line] = [c for c in checks if c["what"] == "tab completion"]
+    assert line["level"] == "warn" and "ns3sb install completion" in line["detail"]
+    from ns3_sort_bench.cli.completion import install
+    from ns3_sort_bench.cli.main import _build_parser
+    install(_build_parser(), "bash", home=tmp_path, environ={"HOME": str(tmp_path),
+                                                            "XDG_DATA_HOME": str(tmp_path / "share")},
+            platform="linux")
+    checks = json.loads(_run("doctor", "--json")[1])["checks"]
+    [line] = [c for c in checks if c["what"] == "tab completion"]
+    assert line["level"] == "ok" and line["detail"].endswith("/completions/ns3sb")
 
 
 def test_a_missing_core_package_fails(monkeypatch):

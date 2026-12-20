@@ -32,6 +32,8 @@ and forwards to the same `main()`.
 | `doctor`     | environment / adapter readiness check |
 | `help`       | the verbs, or one verb's help: `ns3sb help list runs` = `ns3sb list runs --help` |
 | `version`    | the version, Python's and the fiber-kit installed (`--json`) |
+| `completion` | print the tab-completion script for bash, zsh or PowerShell |
+| `install`    | `install completion`: tab completion for your shell ([below](#tab-completion)) |
 
 Global flags: `-V`/`--version` (= `ns3sb version`), `--plan-path`.
 
@@ -279,6 +281,39 @@ an optional sorter that is not installed, or an adapter that cannot run
 here, is information (`info`), not a problem.  It reports Python, the
 core packages, the optional sorter packages, CUDA and each adapter's
 readiness.
+
+## Tab completion
+
+```sh
+ns3sb install completion              # your login shell's (from $SHELL; PowerShell on Windows)
+ns3sb install completion --shell zsh  # or bash, powershell
+ns3sb install completion -n           # say what it would write, write nothing
+```
+
+The script is cli-lexicon's (the engine fiber-kit's `fk`, neurosuite-3's
+`ndm` and FreeDLC's `fdlc` use) and is made from ns3sb's parser: install
+it again after an update; `ns3sb doctor` says when it is out of date.  It
+completes every verb, option and choice, and:
+
+| value | completes to |
+|---|---|
+| `--adapters`, `set adapters`, `contract`, `--sorter` | the registered adapters, comma-separated (`kilosort4,fi<TAB>`) |
+| `--scorers`, `set scorers` | the registered scorers, comma-separated |
+| `load`, `info`, `--corpus` | `propper_sim*`, the prefixes (`lab:`, `paired_crcns_hc1:`, ...) and the plan's corpora; after `lab:` the session yaml |
+| `unload` | the active plan's corpora |
+| run folders, `--out`, `--fk-config`, `.clu` files | directories and files |
+
+The adapters and scorers are those registered when the script was made.
+`paired_<set>:<item>` items are not offered: they come from SpikeForest's
+index (`ns3sb list datasets --study-set ...`).  bash and zsh run no Python
+to complete; PowerShell's script runs the lookup in the Python that made
+it.
+
+| shell | the script | the startup file |
+|---|---|---|
+| bash | `~/.local/share/bash-completion/completions/ns3sb` | a sourcing line in `~/.bashrc` (`~/.bash_profile` on macOS) only where bash-completion 2 does not load it |
+| zsh | `~/.zfunc/_ns3sb` | `fpath=(~/.zfunc $fpath)` in `~/.zshrc`, before compinit |
+| PowerShell | `%LOCALAPPDATA%\cli-lexicon\completions\ns3sb.ps1` | a line loading it in the profile |
 
 ## Review past runs
 

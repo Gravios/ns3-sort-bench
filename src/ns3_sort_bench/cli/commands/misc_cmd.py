@@ -105,6 +105,17 @@ def cmd_doctor(args) -> int:
         # an unavailable adapter is information: its sorter is an optional extra
         r("ok" if ok else "info", f"adapter {name}", f"v{a.version}" if ok else str(reason or "unavailable"))
     r("info", "adapters", f"{available} of {len(adapter_registry)} can run here")
+
+    from cli_lexicon import completion as lc
+    found = [lc.targets("ns3sb", sh) for sh in lc.SHELLS if lc.targets("ns3sb", sh).is_file()]
+    if not found:
+        r("warn", "tab completion", "not installed: ns3sb install completion")
+    for path in found:
+        st = lc.stamp(path)
+        made = st[1] if st else None
+        r("ok" if made == __version__ else "warn", "tab completion",
+          f"{path}" + ("" if made == __version__ else
+                       f" was made by ns3-sort-bench {made or '?'}: ns3sb install completion"))
     return r.finish(head)
 
 

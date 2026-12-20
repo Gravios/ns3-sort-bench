@@ -1,5 +1,6 @@
-"""`ns3sb version` and `ns3sb help` — the core verbs every tool of the shared
-command-line lexicon has (github.com/Gravios/cli-lexicon, LEXICON.md §2)."""
+"""`ns3sb version`, `ns3sb help`, `ns3sb completion` and `ns3sb install completion` —
+the core verbs every tool of the shared command-line lexicon has
+(github.com/Gravios/cli-lexicon, LEXICON.md 2 and 11)."""
 from __future__ import annotations
 
 import json
@@ -46,6 +47,26 @@ def cmd_help(args) -> int:
     return 0
 
 
+def cmd_completion(args) -> int:
+    """Print the tab-completion script (see ..completion); `ns3sb install completion` installs it."""
+    from ..completion import completion_script
+    sys.stdout.write(completion_script(args.root_parser, args.shell))
+    return 0
+
+
+def cmd_install(args) -> int:
+    """`ns3sb install completion [--shell S] [-n]`: tab completion where the shell finds it."""
+    from ..completion import install
+    try:
+        lines = install(args.root_parser, args.install_shell, dry_run=args.dry_run)
+    except (ValueError, OSError) as e:
+        eprint(f"ns3sb: {e}")
+        return 2
+    for line in lines:
+        print(line)
+    return 0
+
+
 def _subparsers(parser):
     for a in parser._actions:         # argparse keeps no public list of its arguments
         if a.__class__.__name__ == "_SubParsersAction":
@@ -62,3 +83,17 @@ def register(subparsers, root_parser) -> None:
                                                "(= ns3sb --version)")
     ap.add_argument("--json", action="store_true", help="as JSON on stdout")
     ap.set_defaults(fn=cmd_version)
+
+    ap = subparsers.add_parser("completion", help="tab completion for bash, zsh or PowerShell: print the "
+                                                  "script (`ns3sb install completion` sets it up)")
+    ap.add_argument("shell", choices=("bash", "zsh", "powershell"), help="the shell")
+    ap.set_defaults(fn=cmd_completion, root_parser=root_parser)
+
+    ap = subparsers.add_parser("install", help="install completion: tab completion for your shell "
+                                               "(bash, zsh or PowerShell)")
+    ap.add_argument("what", choices=("completion",), help="what to install")
+    ap.add_argument("--shell", dest="install_shell", choices=("bash", "zsh", "powershell"), default=None,
+                    help="the shell to set up (default: your login shell, from $SHELL; PowerShell on Windows)")
+    ap.add_argument("-n", "--dry-run", action="store_true", dest="dry_run",
+                    help="say what would be written, change nothing")
+    ap.set_defaults(fn=cmd_install, root_parser=root_parser)

@@ -25,6 +25,9 @@ pip install -e '.[dev]'
 # Reproducible — install the exact resolved environment the smoke tests pass against
 pip install -r requirements.lock
 pip install -e .
+
+# Tab completion for ns3sb (bash, zsh or PowerShell; docs/cli.md#tab-completion)
+ns3sb install completion
 ```
 
 ## What `[all]` includes
