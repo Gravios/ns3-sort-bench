@@ -117,7 +117,7 @@ Set by the bench and not searched:
 - `do_motion_estimation: false`;
 - `peak_sign: neg`;
 - the waveform windows (`ms_before`, `ms_after`, `alignment_ms`), snapped to whole samples by the adapter;
-- `n_jobs_cpu` / `n_jobs_gpu` from `--n-jobs` / CUDA.
+- `n_jobs_cpu` / `n_jobs_gpu` from `--jobs` / CUDA.
 
 ## SLAy (merge pass on Kilosort 4)
 

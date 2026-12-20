@@ -31,8 +31,10 @@ and forwards to the same `main()`.
 | `lattice`    | fiber-kit lattice ablation (passes through to `runners.lattice`) |
 | `render`     | render a run directory as HTML dashboard |
 | `doctor`     | environment / adapter readiness check |
+| `help`       | the verbs, or one verb's help: `ns3sb help list runs` = `ns3sb list runs --help` |
+| `version`    | the version, Python's and the fiber-kit installed (`--json`) |
 
-Global flags: `--version`, `--plan-path`.
+Global flags: `-V`/`--version` (= `ns3sb version`), `--plan-path`.
 
 ## The active plan
 
@@ -134,19 +136,20 @@ filtered again) with a yaml and probe for that channel count.  With
 `--skip-done`, a skipped pair with no session yet is exported from its saved
 sort; only a pair from before sorts were saved is sorted again.
 
-### Cores and GPU: `--n-jobs`
+### Cores and GPU: `-j/--jobs`
 
-`--n-jobs N` (default: one per physical core; `-1` every CPU, `-2` all but
+`-j N` / `--jobs N` (default: one per physical core; `-1` every CPU, `-2` all but
 one) sets SpikeInterface's worker processes for mountainsort5,
 spykingcircus2, kilosort4, dartsort and slay, and DARTsort's `n_jobs_cpu`.
-SpikeInterface's own default is one process.
+SpikeInterface's own default is one process.  `--n-jobs` is the old
+spelling and still works.
 
 | sorter | CPU | GPU |
 |---|---|---|
-| kilosort4, slay | preprocessing / analyzer passes on `--n-jobs` | CUDA on its own |
-| dartsort | `n_jobs_cpu` = `--n-jobs` | 4 GPU workers (`n_jobs_gpu` in `configs/dartsort.yaml`) |
-| spykingcircus2 | every chunked step on `--n-jobs` | template matching on CUDA (torch engine, spawned workers) unless `configs/spykingcircus2.yaml` has a `matching:` |
-| mountainsort5 | filter / whiten / cache on `--n-jobs`; its clustering and classification are single-threaded | none |
+| kilosort4, slay | preprocessing / analyzer passes on `--jobs` | CUDA on its own |
+| dartsort | `n_jobs_cpu` = `--jobs` | 4 GPU workers (`n_jobs_gpu` in `configs/dartsort.yaml`) |
+| spykingcircus2 | every chunked step on `--jobs` | template matching on CUDA (torch engine, spawned workers) unless `configs/spykingcircus2.yaml` has a `matching:` |
+| mountainsort5 | filter / whiten / cache on `--jobs`; its clustering and classification are single-threaded | none |
 | fiber_kit | its own keys: `FK_SESSION_JOBS` / `FK_POLISH_JOBS` (0 = one per chunk / core in the bundled baseline), `FK_CONSENSUS_WORKERS`, `FK_MANIFOLD_JOBS` | `FIBER_KIT_GPU=1`, `FK_CONSENSUS_TSNE_BACKEND` |
 | botm_ref | single process | none |
 

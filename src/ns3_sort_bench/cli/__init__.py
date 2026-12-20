@@ -14,6 +14,8 @@ Verb-noun layout:
     ns3sb lattice    [...]                    # delegate to runners.lattice
     ns3sb render     <run_dir>                # render HTML dashboard for a run
     ns3sb doctor                              # environment / dependency check
+    ns3sb help       [verb [noun]]            # the verbs, or one verb's help
+    ns3sb version    [--json]                 # = ns3sb -V / --version
 
 The "active plan" lives at `${XDG_CONFIG_HOME:-~/.config}/ns3-sort-bench/plan.yaml`
 and composes across invocations, so you can set up a benchmark in a few

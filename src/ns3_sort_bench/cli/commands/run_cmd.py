@@ -186,11 +186,12 @@ def register(subparsers) -> None:
                     metavar="ADAPTER=FILE",
                     help="sort() keyword arguments for one adapter, e.g. the best.yaml "
                          "`ns3sb tune` writes (repeatable)")
-    ap.add_argument("--n-jobs", type=int, default=None,
+    ap.add_argument("-j", "--jobs", "--n-jobs", dest="n_jobs", type=int, default=None, metavar="N",
                     help="SpikeInterface worker processes for mountainsort5, "
                          "spykingcircus2, kilosort4, dartsort and slay (default: "
                          "one per physical core; -1 all CPUs, -2 all but one).  fiber_kit "
-                         "uses the FK_*_JOBS keys of its tuning yaml instead")
+                         "uses the FK_*_JOBS keys of its tuning yaml instead.  --n-jobs: the old "
+                         "spelling")
     ap.add_argument("--skip-done", action="store_true",
                     help="don't re-sort an (item, adapter) pair that already sorted "
                          "without error in --out; keep its earlier scores and retry "

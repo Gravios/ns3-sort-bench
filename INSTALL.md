@@ -137,10 +137,10 @@ python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_
 
 With it, Kilosort 4 and SLAy run on CUDA, DARTsort gets 4 GPU workers, and
 SpyKING CIRCUS 2's template matching runs on CUDA (torch engine).  Without
-it they fall back to the CPU.  `ns3sb run --n-jobs` (default one per
+it they fall back to the CPU.  `ns3sb run --jobs` (default one per
 physical core) sets the CPU worker processes; `ns3sb` caps
 `OPENBLAS_NUM_THREADS` at 32 unless you export it.  See
-[docs/cli.md → Cores and GPU](docs/cli.md#cores-and-gpu---n-jobs).
+[docs/cli.md → Cores and GPU](docs/cli.md#cores-and-gpu--j--jobs).
 
 ## Per-sorter install notes
 

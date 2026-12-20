@@ -93,7 +93,8 @@ def register(subparsers) -> None:
     ap.add_argument("--max-trials", type=int, default=None)
     ap.add_argument("--top", type=int, default=3, help="confirm: configurations to run whole")
     ap.add_argument("--show", type=int, default=15, help="rows of the results table")
-    ap.add_argument("--n-jobs", type=int, default=None,
-                    help="SpikeInterface worker processes (default: one per physical core)")
+    ap.add_argument("-j", "--jobs", "--n-jobs", dest="n_jobs", type=int, default=None, metavar="N",
+                    help="SpikeInterface worker processes (default: one per physical core; "
+                         "--n-jobs: the old spelling)")
     ap.add_argument("--dry-run", action="store_true", help="search: list the knobs only")
     ap.set_defaults(fn=cmd_tune)

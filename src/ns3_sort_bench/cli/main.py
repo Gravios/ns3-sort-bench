@@ -6,6 +6,7 @@ import sys
 
 from .commands import (
     contract_cmd,
+    core_cmd,
     curate_cmd,
     inspect_cmd,
     list_cmd,
@@ -67,8 +68,8 @@ def _build_parser() -> argparse.ArgumentParser:
         epilog=_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("--version", action="store_true",
-                    help="print version and exit")
+    ap.add_argument("-V", "--version", action="store_true",
+                    help="print the version and exit (= ns3sb version)")
     ap.add_argument("--plan-path", action="store_true",
                     help="print the active plan file path and exit")
     sub = ap.add_subparsers(dest="cmd", required=False, metavar="<command>")
@@ -94,6 +95,8 @@ def _build_parser() -> argparse.ArgumentParser:
     misc_cmd.register_lattice(sub)
     misc_cmd.register_render(sub)
     misc_cmd.register_doctor(sub)
+    # The lexicon's core verbs (help, version)
+    core_cmd.register(sub, ap)
 
     return ap
 
@@ -103,12 +106,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     if args.version:
-        try:
-            from .. import __version__
-        except ImportError:
-            __version__ = "unknown"
-        print(f"ns3-sort-bench {__version__}")
-        return 0
+        return core_cmd.cmd_version(args)
 
     if args.plan_path:
         print(plan_path())

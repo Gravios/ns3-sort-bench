@@ -163,13 +163,13 @@ ns3sb run --corpus lab:/data/0312/s.yaml:8:stderiv_C5:fc_unmix_t2_h \
 
 ## Cores and GPU
 
-`--n-jobs` (default one per physical core) sets SpikeInterface's worker
+`-j/--jobs` (default one per physical core) sets SpikeInterface's worker
 processes for the SI-based sorters; with CUDA, SpyKING CIRCUS 2's template
 matching and DARTsort's GPU workers use the card, and Kilosort 4 and SLAy
 pick it up on their own.  fiber-kit's parallelism is its own `FK_*_JOBS`
 keys, at one worker per chunk / core for session and polish in the bundled
 baseline.  MountainSort 5's clustering is single-threaded.  Details:
-[docs/cli.md → Cores and GPU](docs/cli.md#cores-and-gpu---n-jobs).
+[docs/cli.md → Cores and GPU](docs/cli.md#cores-and-gpu--j--jobs).
 
 ## Writing a new adapter
 
