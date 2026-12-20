@@ -55,7 +55,7 @@ dependencies = [
     "tqdm",
     # the shared command-line lexicon of fk, ndm, fdlc, mufasa and ns3sb: its doctor
     # report and tab-completion engine (fiber-kit depends on it too)
-    "cli-lexicon @ git+https://github.com/Gravios/cli-lexicon.git",
+    "cli-lexicon @ git+https://github.com/Gravios/cli-lexicon.git@95b3b072fd4a827b2474d96ba4bc0895ba21ac18",
 ]
 
 [project.optional-dependencies]
@@ -169,3 +169,4 @@ python_files = "test_*.py"
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+extend-exclude = ["external"]    # submodules (cli-lexicon): linted in their own repositories

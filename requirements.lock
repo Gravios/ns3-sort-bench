@@ -42,9 +42,9 @@ cffi==2.1.1
     # via cryptography
 charset-normalizer==3.5.2
     # via requests
-cli-lexicon @ git+https://github.com/Gravios/cli-lexicon.git
+cli-lexicon @ git+https://github.com/Gravios/cli-lexicon.git@95b3b072fd4a827b2474d96ba4bc0895ba21ac18
     # via ns3-sort-bench (pyproject.toml)
-    # not yet pinned to a commit: regenerate this file once Gravios/cli-lexicon is on GitHub
+    # the commit of the submodule external/cli-lexicon (cli-lexicon pin)
 click==8.5.0
     # via
     #   dask

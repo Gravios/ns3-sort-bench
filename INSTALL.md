@@ -130,6 +130,36 @@ CI should fail any `pyproject.toml` change whose `requirements.lock`
 wasn't regenerated in the same commit — otherwise the lockfile silently
 drifts from what the ranges resolve to.
 
+## cli-lexicon, a submodule
+
+[cli-lexicon](https://github.com/Gravios/cli-lexicon), the command-line vocabulary ns3sb shares with
+fiber-kit, neurosuite-3, FreeDLC and mufasa (its tab-completion engine and `ns3sb doctor`'s report),
+is a git submodule in `external/cli-lexicon`. pip installs it at the same commit: `pyproject.toml`
+and `requirements.lock` pin it, and `tests/test_cli_lexicon.py` checks that they agree. Installing
+needs no submodule.
+
+`git clone --recurse-submodules` gets it. In a clone made without it, or after a pull that moved it:
+
+```sh
+git submodule update --init external/cli-lexicon
+```
+
+To update it to cli-lexicon's newest `main`:
+
+```sh
+git submodule update --remote external/cli-lexicon   # cli-lexicon's newest commit
+cli-lexicon pin                                      # writes it into pyproject.toml and requirements.lock
+pip install -e .
+git add external/cli-lexicon pyproject.toml requirements.lock
+git commit -m "cli-lexicon <version>"
+```
+
+`cli-lexicon pin` changes only cli-lexicon's lines in `requirements.lock`, so no regeneration is
+needed for it. `cli-lexicon pin --check` says what is out of step and changes nothing (without
+cli-lexicon installed: `PYTHONPATH=external/cli-lexicon/src python -m cli_lexicon pin`). Offline,
+`pip install -e external/cli-lexicon` first. `git config submodule.recurse true` makes every pull and
+checkout update the submodule. cli-lexicon itself is changed in its own repository.
+
 ## Using the GPU and the cores
 
 Check the GPU is seen by the torch the sorters will use:

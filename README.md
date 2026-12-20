@@ -25,7 +25,7 @@ Not on PyPI: clone the repository and install from the checkout.  Keep
 the quotes round an extra; zsh reads `[...]` as a glob otherwise.
 
 ```sh
-git clone https://github.com/Gravios/ns3-sort-bench.git && cd ns3-sort-bench
+git clone --recurse-submodules https://github.com/Gravios/ns3-sort-bench.git && cd ns3-sort-bench
 pip install -e .                                  # core (BOTM reference + simulator)
 pip install -e '.[fiber-kit]'                     # + the fiber-kit chain + lattice
 pip install -e '.[kilosort4]'                     # + Kilosort 4 (GPU recommended)
@@ -37,6 +37,11 @@ pip install -e '.[spikeforest]'                   # + SpikeForest corpus
 pip install -e '.[ibl]'                           # + IBL ONE API corpus
 pip install -e '.[all-cpu]'                       # everything CPU-only
 ```
+
+`--recurse-submodules` also gets [cli-lexicon](https://github.com/Gravios/cli-lexicon) (the
+command-line vocabulary and tab-completion engine ns3sb shares with fiber-kit and neurosuite-3) in
+`external/cli-lexicon`; pip installs it at the same commit, so the install does not need it.
+Getting it later and updating it: [INSTALL.md](INSTALL.md#cli-lexicon-a-submodule).
 
 ## Dependencies
 
