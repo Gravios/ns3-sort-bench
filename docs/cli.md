@@ -270,12 +270,15 @@ ns3sb list contracts
 ## Environment check
 
 ```sh
-ns3sb doctor
+ns3sb doctor          # one line per check: ok / warn / FAIL / info
+ns3sb doctor --json   # {"head", "checks": [{"level", "what", "detail"}], "problems", "warnings"}
 ```
 
-Reports Python / core deps / optional sorter packages / CUDA / per-adapter
-import readiness.  Exit code is 0 whether or not some adapters are
-unavailable — it's an informational report, not a gate.
+It exits 1 when Python is older than 3.10 or a core package is missing;
+an optional sorter that is not installed, or an adapter that cannot run
+here, is information (`info`), not a problem.  It reports Python, the
+core packages, the optional sorter packages, CUDA and each adapter's
+readiness.
 
 ## Review past runs
 

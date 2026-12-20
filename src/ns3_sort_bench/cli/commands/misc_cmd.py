@@ -43,78 +43,74 @@ def register_render(subparsers) -> None:
 
 
 # ─── doctor ──────────────────────────────────────────────────────────────────
+_CORE = (("numpy", "numpy"), ("scipy", "scipy"), ("pandas", "pandas"), ("yaml", "pyyaml"),
+         ("spikeinterface", "spikeinterface"), ("probeinterface", "probeinterface"), ("neo", "neo"),
+         ("tqdm", "tqdm"), ("cli_lexicon", "cli-lexicon"))
+_OPTIONAL = (("kilosort", "kilosort"), ("dartsort", "dartsort"), ("mountainsort5", "mountainsort5"),
+             ("tridesclous", "tridesclous"), ("slay", "slay"), ("spikeforest", "spikeforest"),
+             ("kachery_cloud", "kachery_cloud"), ("one", "one-api"), ("fiber_kit", "fiber_kit"))
+
+
+def _module_version(mod):
+    """The module's version, or the exception that stops its import."""
+    try:
+        m = __import__(mod)
+    except Exception as e:  # noqa: BLE001 - missing, or broken: both are reported
+        return None, e
+    return str(getattr(m, "__version__", "?")), None
+
+
 def cmd_doctor(args) -> int:
-    """Report environment and adapter readiness.  Non-zero on failures."""
+    """The environment and the adapters, one line each (cli-lexicon's report: ok / warn / FAIL / info);
+    exit 1 when Python or a core package is missing (LEXICON.md 2)."""
     import platform
-    print(f"python    : {platform.python_version()}  ({sys.executable})")
-    print(f"platform  : {platform.platform()}")
 
-    # Core deps
-    print("\ncore deps:")
-    for mod, pretty in (
-        ("numpy", "numpy"), ("scipy", "scipy"), ("pandas", "pandas"),
-        ("yaml", "pyyaml"), ("spikeinterface", "spikeinterface"),
-        ("probeinterface", "probeinterface"), ("neo", "neo"), ("tqdm", "tqdm"),
-    ):
-        try:
-            m = __import__(mod)
-            v = getattr(m, "__version__", "?")
-            print(f"  {pretty:20s} {v}")
-        except Exception as e:
-            print(f"  {pretty:20s} MISSING ({type(e).__name__}: {e})")
+    from cli_lexicon.report import Report
 
-    # Optional sorters
-    print("\noptional sorter packages:")
-    for mod, pretty in (
-        ("kilosort", "kilosort"), ("dartsort", "dartsort"),
-        ("mountainsort5", "mountainsort5"), ("tridesclous", "tridesclous"),
-        ("slay", "slay"), ("spikeforest", "spikeforest"),
-        ("kachery_cloud", "kachery_cloud"), ("one", "one-api"),
-        ("fiber_kit", "fiber_kit"),
-    ):
-        try:
-            m = __import__(mod)
-            v = getattr(m, "__version__", "?")
-            print(f"  {pretty:20s} {v}")
-        except Exception:
-            print(f"  {pretty:20s} (not installed)")
+    from ... import __version__
 
-    # GPU
-    print("\naccelerator:")
+    head = f"ns3-sort-bench {__version__}"
+    r = Report(as_json=args.json)
+    if not args.json:
+        print(f"{head} ({Path(__file__).resolve().parents[2]})")
+    r("ok" if sys.version_info >= (3, 10) else "fail", f"python {platform.python_version()}", sys.executable)
+    r("info", "platform", platform.platform())
+    for mod, pretty in _CORE:
+        v, err = _module_version(mod)
+        r("ok", pretty, v) if err is None else r("fail", pretty, f"missing ({type(err).__name__}: {err})")
+    for mod, pretty in _OPTIONAL:
+        v, err = _module_version(mod)
+        r("ok", pretty, v) if err is None else r("info", pretty, "not installed (an optional sorter or loader)")
+
     try:
         import torch
-        print(f"  torch                {torch.__version__}")
-        print(f"  cuda.is_available    {torch.cuda.is_available()}")
-        if torch.cuda.is_available():
-            print(f"  cuda.device_count    {torch.cuda.device_count()}")
-            for i in range(torch.cuda.device_count()):
-                print(f"    gpu[{i}]            {torch.cuda.get_device_name(i)}")
-    except Exception as e:
-        print(f"  torch                (not installed: {type(e).__name__})")
+        cuda = torch.cuda.is_available()
+        gpus = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())] if cuda else []
+        r("ok" if cuda else "info", f"torch {torch.__version__}",
+          ", ".join(gpus) if gpus else "no CUDA device: GPU sorters run on the CPU or not at all")
+    except Exception as e:  # noqa: BLE001
+        r("info", "torch", f"not installed ({type(e).__name__})")
 
-    # Adapters
-    print("\nadapters:")
     try:
         import_registries()
         from ... import adapter_registry
-    except Exception as e:
-        print(f"  (registry import failed: {type(e).__name__}: {e})")
-        return 1
-    failures = 0
+    except Exception as e:  # noqa: BLE001
+        r("fail", "adapters", f"the registry does not import ({type(e).__name__}: {e})")
+        return r.finish(head)
+    available = 0
     for name in sorted(adapter_registry):
         a = adapter_registry[name]
         ok, reason = a.available()
-        label = "OK" if ok else "SKIP"
-        suffix = f" ({reason})" if reason else ""
-        print(f"  [{label:4s}] {name:30s} v{a.version}{suffix}")
-        if not ok:
-            failures += 1
-    print(f"\n{len(adapter_registry)} adapter(s): "
-          f"{len(adapter_registry) - failures} available, {failures} unavailable")
-    return 0 if failures == 0 else 0  # non-fatal: unavailable is informational
+        available += bool(ok)
+        # an unavailable adapter is information: its sorter is an optional extra
+        r("ok" if ok else "info", f"adapter {name}", f"v{a.version}" if ok else str(reason or "unavailable"))
+    r("info", "adapters", f"{available} of {len(adapter_registry)} can run here")
+    return r.finish(head)
 
 
 def register_doctor(subparsers) -> None:
     ap = subparsers.add_parser("doctor",
-                               help="environment / dependency / adapter readiness check")
+                               help="environment / dependency / adapter readiness check "
+                                    "(exit 1 when a core package is missing)")
+    ap.add_argument("--json", action="store_true", help="the checks as JSON on stdout")
     ap.set_defaults(fn=cmd_doctor)

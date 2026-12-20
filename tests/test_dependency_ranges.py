@@ -46,7 +46,15 @@ def test_lockfile_satisfies_the_ranges():
         m = re.match(r"([A-Za-z0-9_.\-]+)==(\S+)$", line.strip())
         if m:
             locked[m.group(1).lower()] = m.group(2)
+    lines = [line.strip() for line in (_ROOT / "requirements.lock").read_text().splitlines()]
     for name, spec in _core().items():
+        if spec.startswith("@"):
+            # a direct reference (cli-lexicon @ git+...): the lock names the same
+            # repository, at a commit (`...git@<sha>`) once it is resolved
+            url = spec[1:].strip()
+            assert any(line.startswith(f"{name} @ {url}") for line in lines), \
+                f"{name} @ {url} is not in requirements.lock"
+            continue
         assert name in locked, f"{name} is not in requirements.lock"
         assert locked[name] in SpecifierSet(spec), (name, spec, locked[name])
 
