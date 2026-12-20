@@ -15,9 +15,8 @@ and forwards to the same `main()`.
 | `load`       | add corpus key(s) to the active plan |
 | `unload`     | drop corpus key(s) from the plan |
 | `set`        | configure adapters / scorers / output / yaml / delta-frames |
-| `show`       | print the active plan |
 | `reset`      | delete the plan file |
-| `inspect`    | load one corpus and summarise it (channels, duration, GT) |
+| `info`       | the active plan; with a corpus key, load that corpus and summarize it (channels, duration, GT); `--json` (`show` and `inspect`: the old names) |
 | `contract`   | print one adapter's Contract |
 | `run`        | execute the plan (or a one-shot via flags) |
 | `fk-sweep`   | run fiber_kit over a set of FK_* values; table of fc_session / final scores |
@@ -87,7 +86,7 @@ ns3sb set scorers pairwise,per_cell
 ns3sb set output runs/2026-11-03
 
 # verify before launching
-ns3sb show
+ns3sb info
 ```
 
 ## Run
@@ -253,7 +252,7 @@ a curated tag before reading the other sorters' numbers as accuracy.
 
 ```sh
 # summarise a corpus without running anything
-ns3sb inspect paired_crcns_hc1:d533101
+ns3sb info paired_crcns_hc1:d533101
 
 # dump one adapter's Contract (text, markdown, or YAML)
 ns3sb contract fiber_kit

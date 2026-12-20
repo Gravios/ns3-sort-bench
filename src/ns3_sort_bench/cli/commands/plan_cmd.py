@@ -1,4 +1,4 @@
-"""`ns3sb load / unload / set / show / reset` — manage the active plan."""
+"""`ns3sb load / unload / set / reset` — manage the active plan (`ns3sb info` prints it)."""
 from __future__ import annotations
 
 from .._util import eprint, split_csv
@@ -112,15 +112,7 @@ def cmd_set_export_klusters(args) -> int:
     return 0
 
 
-# ─── show / reset ───────────────────────────────────────────────────────────
-def cmd_show(args) -> int:
-    plan = Plan.load()
-    print(plan.pretty())
-    if plan.is_empty():
-        print("\n(empty — try `ns3sb load paired_crcns_hc1:<item>`)")
-    return 0
-
-
+# ─── reset ──────────────────────────────────────────────────────────────────
 def cmd_reset(args) -> int:
     path = Plan.reset()
     print(f"removed {path}" if path else "(no plan file)")
@@ -165,7 +157,5 @@ def register(subparsers) -> None:
         sp.add_argument("value", help=help_)
         sp.set_defaults(fn=fn)
 
-    subparsers.add_parser("show", help="print the active plan"
-                          ).set_defaults(fn=cmd_show)
     subparsers.add_parser("reset", help="delete the plan file"
                           ).set_defaults(fn=cmd_reset)

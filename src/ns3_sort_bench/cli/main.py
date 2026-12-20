@@ -8,7 +8,7 @@ from .commands import (
     contract_cmd,
     core_cmd,
     curate_cmd,
-    inspect_cmd,
+    info_cmd,
     list_cmd,
     misc_cmd,
     plan_cmd,
@@ -35,14 +35,14 @@ examples:
   ns3sb set adapters botm_ref,fiber_kit,mountainsort5,kilosort4
   ns3sb set scorers pairwise,per_cell
   ns3sb set output runs/2026-11-03
-  ns3sb show
+  ns3sb info
   ns3sb run
 
   # one-shot
   ns3sb run --corpus paired_kampff:<item> --adapters fiber_kit,botm_ref
 
   # inspect / document
-  ns3sb inspect paired_crcns_hc1:d533101
+  ns3sb info paired_crcns_hc1:d533101
   ns3sb contract fiber_kit --format markdown
   ns3sb doctor
 
@@ -79,7 +79,7 @@ def _build_parser() -> argparse.ArgumentParser:
     # Plan management
     plan_cmd.register(sub)
     # Inspection
-    inspect_cmd.register(sub)
+    info_cmd.register(sub)
     contract_cmd.register(sub)
     # Running
     run_cmd.register(sub)

@@ -95,7 +95,7 @@ def expand_corpus_key(name: str) -> list[str]:
         ``paired_english:<item>``, and any future prefix all behave
         the same as before.
 
-    The ``inspect`` command bypasses this helper and still takes a
+    The ``info`` command bypasses this helper and still takes a
     single key, because inspecting "all of PAIRED_ENGLISH" would be
     ambiguous — it picks one recording and summarises it.  Point users
     at ``python -m ns3_sort_bench.corpus.spikeforest list`` for the
