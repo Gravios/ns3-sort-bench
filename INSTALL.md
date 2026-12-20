@@ -138,13 +138,22 @@ is a git submodule in `external/cli-lexicon`. pip installs it at the same commit
 and `requirements.lock` pin it, and `tests/test_cli_lexicon.py` checks that they agree. Installing
 needs no submodule.
 
-`git clone --recurse-submodules` gets it. In a clone made without it, or after a pull that moved it:
+**A new clone:** the address is needed (`git clone --recurse-submodules` alone only prints git's usage):
 
 ```sh
-git submodule update --init external/cli-lexicon
+git clone --recurse-submodules https://github.com/Gravios/ns3-sort-bench.git
 ```
 
-To update it to cli-lexicon's newest `main`:
+**A clone you already have** (made without `--recurse-submodules`, or from before the submodule), in
+its folder:
+
+```sh
+git pull
+git submodule update --init external/cli-lexicon
+git config submodule.recurse true    # once: later pulls and checkouts keep the submodule in step
+```
+
+**Update** it to cli-lexicon's newest `main`:
 
 ```sh
 git submodule update --remote external/cli-lexicon   # cli-lexicon's newest commit
@@ -157,8 +166,7 @@ git commit -m "cli-lexicon <version>"
 `cli-lexicon pin` changes only cli-lexicon's lines in `requirements.lock`, so no regeneration is
 needed for it. `cli-lexicon pin --check` says what is out of step and changes nothing (without
 cli-lexicon installed: `PYTHONPATH=external/cli-lexicon/src python -m cli_lexicon pin`). Offline,
-`pip install -e external/cli-lexicon` first. `git config submodule.recurse true` makes every pull and
-checkout update the submodule. cli-lexicon itself is changed in its own repository.
+`pip install -e external/cli-lexicon` first. cli-lexicon itself is changed in its own repository.
 
 ## Using the GPU and the cores
 
