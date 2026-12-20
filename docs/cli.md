@@ -56,6 +56,10 @@ Hand-edit it, delete it, or clear with `ns3sb reset`.
 
 ## Discovery
 
+Every `list` takes `--json`: a JSON list on stdout and nothing else there
+(keys lowercase with `_`, paths absolute, times ISO 8601); messages go to
+stderr.
+
 ```sh
 # What adapters are installed, and which are available right now?
 ns3sb list adapters
